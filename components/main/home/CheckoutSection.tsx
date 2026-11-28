@@ -164,7 +164,7 @@ export function CheckoutSection({ section }: CheckoutSectionProps = {}) {
   }
 
   return (
-    <section id="checkout-section" className="py-12 sm:py-16 px-4 bg-white">
+    <section id="checkout-section" className="scroll-mt-[100px] py-12 sm:py-16 px-4 bg-white">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-12">
           <div>

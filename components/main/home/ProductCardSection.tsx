@@ -36,7 +36,7 @@ export function ProductCardSection({ section }: ProductCardSectionProps = {}) {
               <p className="text-gray-600 text-sm mt-3 max-w-md">{subtitle}</p>
             </div>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="aspect-product rounded-2xl bg-gray-100 animate-pulse" />
             ))}

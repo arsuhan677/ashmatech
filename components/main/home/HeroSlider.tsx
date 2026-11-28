@@ -129,7 +129,7 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
 
   if (!hasSlide) {
     return (
-      <section className="relative w-full bg-[#111315] text-white overflow-hidden h-[640px] sm:h-[720px] lg:h-[840px]">
+      <section className="relative w-full bg-[#111315] text-white overflow-hidden h-[640px] sm:h-[720px] lg:h-[800px]">
         <div className="absolute inset-0 flex items-center justify-center">
           <p className="text-[#111111]/40 font-semibold">No slides configured</p>
         </div>
@@ -138,7 +138,7 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
   }
 
   return (
-    <section className="relative w-full bg-[#111315] overflow-hidden min-h-[calc(100svh-80px)]" onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}>
+    <section className="relative w-full bg-[#111315] overflow-hidden lg:min-h-[calc(100svh-80px)]" onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}>
       {/* Background: dark charcoal with golden spotlight */}
       <div className="absolute inset-0 z-0 bg-[#111315]" />
       <div className="absolute inset-0 z-0">
@@ -149,8 +149,8 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
       </div>
 
       {/* Hero Layout Container */}
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className={`flex min-h-full items-center transition-opacity duration-1000 ease-in-out ${currentSlide === 0 ? "opacity-100" : "opacity-0"}`}>
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 lg:h-full flex items-center justify-start pt-[80px] lg:pt-35">
+        <div className={`flex items-center transition-opacity duration-1000 ease-in-out ${currentSlide === 0 ? "opacity-100" : "opacity-0"}`}>
           {/* Desktop: Two-column grid | Mobile: Single-column flex (image first) */}
           <div
             className="flex flex-col lg:flex-row lg:items-center gap-12 lg:gap-16"
@@ -183,7 +183,7 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
 
             {/* LEFT: Hero Content */}
             <div className="flex flex-col justify-center order-2 lg:order-1 lg:pr-10">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#D8B477]/40 bg-[#D8B477]/10 text-[#D8B477] text-[10px] sm:text-xs font-bold tracking-wider uppercase mb-6">
+              <span className="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-[#D8B477]/40 bg-[#D8B477]/10 text-[#D8B477] text-[10px] sm:text-xs font-bold tracking-wider uppercase mb-6">
                 {eyebrowText}
               </span>
 
