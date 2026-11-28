@@ -1,6 +1,6 @@
 "use client";
 
-import { useSliderSlides } from "@/hooks/useShopData";
+import { useFeaturedProducts, useSliderSlides } from "@/hooks/useShopData";
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,6 +17,7 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
     error,
     refetch,
   } = useSliderSlides(true, initialSlides);
+  const { data: products = [] } = useFeaturedProducts();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isStuck, setIsStuck] = useState(false);
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -36,7 +37,7 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
   const feature1 = slide?.feature_1 || "Adjustable Viewing Angle";
   const feature2 = slide?.feature_2 || "Stable Phone Support";
   const feature3 = slide?.feature_3 || "Compact & Stylish Design";
-  const productImage = slide?.image;
+  const productImage = products?.[0]?.images?.[0] || slide?.image;
 
   const nextSlide = useCallback(() => {
     if (slides.length === 0) return;
@@ -137,7 +138,8 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
   }
 
   return (
-    <section className="relative w-full bg-[#111315] overflow-hidden" onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}>
+    <section className="relative w-full bg-[#111315] overflow-hidden min-h-[calc(100svh-80px)]" onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}>
+      {/* Background: dark charcoal with golden spotlight */}
       <div className="absolute inset-0 z-0 bg-[#111315]" />
       <div className="absolute inset-0 z-0">
         <div className="absolute inset-0 bg-gradient-to-r from-[#111315] via-black to-transparent" />
@@ -145,73 +147,161 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
         <div className="absolute top-1/2 right-1/3 -translate-y-1/2 w-[420px] h-[420px] bg-white/5 blur-[90px] rounded-full pointer-events-none" />
         <div className="absolute top-0 left-0 w-full h-[1px] bg-white/10" />
       </div>
+
+      {/* Hero Layout Container */}
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className={`grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center min-h-[640px] sm:min-h-[720px] lg:min-h-[840px] transition-opacity duration-1000 ease-in-out ${currentSlide === 0 ? "opacity-100" : "opacity-0"}`}>
-          <div className="flex flex-col justify-center lg:pr-10">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#D8B477]/40 bg-[#D8B477]/10 text-[#D8B477] text-[10px] sm:text-xs font-bold tracking-wider uppercase mb-6">{eyebrowText}</span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.02] tracking-tight mb-6">
-              {heading.split(" ").map((word, i) => (
-                <span key={i} className={i >= heading.split(" ").length - highlightText.split(" ").length ? "text-[#D8B477]" : "text-white"}>{word}</span>
-              ))}
-            </h1>
-            <p className="text-gray-400 text-sm sm:text-base leading-relaxed max-w-lg mb-8">{description}</p>
-            <div className="flex flex-wrap gap-4">
-              <Link href={ctaLink} className="bg-white text-black font-bold px-8 py-3.5 rounded-full text-sm sm:text-base shadow-lg hover:scale-[1.03] active:scale-[0.97] transition-transform duration-200 inline-flex items-center justify-center gap-2">{ctaText} <ArrowRight className="w-4 h-4" /></Link>
-              {secondaryButtonText && (
-                <Link href={secondaryButtonLink || "#"} className={`px-8 py-3.5 rounded-full text-sm sm:text-base border border-gray-500 text-white hover:bg-white/10 transition-all duration-200 flex items-center justify-center gap-2 inline-flex ${secondaryButtonLink ? "" : "pointer-events-none opacity-50"}`} onClick={(e) => {
-                  if (!secondaryButtonLink) {
-                    const el = document.getElementById("features");
-                    if (el) {
-                      el.scrollIntoView({ behavior: "smooth" });
-                    } else {
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }
-                    e.preventDefault();
-                  }
-                }}>{secondaryButtonText} <span className="-mt-0.5">↓</span></Link>
-              )}
+        <div className={`flex min-h-full items-center transition-opacity duration-1000 ease-in-out ${currentSlide === 0 ? "opacity-100" : "opacity-0"}`}>
+          {/* Desktop: Two-column grid | Mobile: Single-column flex (image first) */}
+          <div
+            className="flex flex-col lg:flex-row lg:items-center gap-12 lg:gap-16"
+          >
+            {/* RIGHT: Main Product Showcase (Image First on Mobile via flex-order) */}
+            <div className="relative flex justify-center items-center order-1 lg:order-2 w-full lg:w-auto">
+              <div className="relative w-full max-w-[520px]">
+                <div className="absolute bottom-[-6%] left-1/2 -translate-x-1/2 w-[92%] max-w-[500px] h-[100px] bg-black/50 blur-[70px] rounded-full pointer-events-none" />
+                {productImage ? (
+                  <div className="relative group">
+                    <div className="relative w-full aspect-square rounded-[22px] overflow-hidden bg-gradient-to-br from-[#1a1a1a] to-[#000000] border border-[#111111]/40 shadow-2xl shadow-black/40">
+                      <Image
+                        src={productImage}
+                        alt={slide?.heading || "Adjustable Mobile Phone Stand"}
+                        width={700}
+                        height={700}
+                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-1000 ease-out"
+                        sizes="(max-width: 768px) 100vw, 520px"
+                        priority={currentSlide === 0}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="relative z-10 w-full max-w-[520px] flex items-center justify-center h-full">
+                    <p className="text-gray-400 text-sm">No product image configured</p>
+                  </div>
+                )}
+              </div>
             </div>
-            <div className="mt-12 border-t border-white/10 pt-10">
-              <div className="flex gap-10 md:gap-16">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#D8B477]/20 text-[#D8B477] flex items-center justify-center shrink-0"><Sparkles className="w-5 h-5" /></div>
-                  <span className="text-[#D8B477]/90 text-xs sm:text-sm font-semibold leading-tight">{feature1}</span>
-                </div>
-                <div className="w-[1px] h-5 bg-white/20 hidden md:block" />
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#D8B477]/20 text-[#D8B477] flex items-center justify-center shrink-0"><Sparkles className="w-5 h-5" /></div>
-                  <span className="text-[#D8B477]/90 text-xs sm:text-sm font-semibold leading-tight">{feature2}</span>
-                </div>
-                <div className="w-[1px] h-5 bg-white/20 hidden md:block" />
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#D8B477]/20 text-[#D8B477] flex items-center justify-center shrink-0"><Sparkles className="w-5 h-5" /></div>
-                  <span className="text-[#D8B477]/90 text-xs sm:text-sm font-semibold leading-tight">{feature3}</span>
+
+            {/* LEFT: Hero Content */}
+            <div className="flex flex-col justify-center order-2 lg:order-1 lg:pr-10">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#D8B477]/40 bg-[#D8B477]/10 text-[#D8B477] text-[10px] sm:text-xs font-bold tracking-wider uppercase mb-6">
+                {eyebrowText}
+              </span>
+
+              <h1 className="text-4xl sm:text-[clamp(2.5rem,8vw,4.5rem)] lg:text-6xl font-black leading-[1.02] tracking-tight mb-6">
+                {heading.split(" ").map((word, i) => (
+                  <React.Fragment key={i}>
+                    <span
+                      className={
+                        i >= heading.split(" ").length - highlightText.split(" ").length
+                          ? "text-[#D8B477]"
+                          : "text-white"
+                      }
+                    >
+                      {word}
+                    </span>
+                    {i < heading.split(" ").length - 1 ? " " : null}
+                  </React.Fragment>
+                ))}
+              </h1>
+
+              <p className="text-gray-400 text-sm sm:text-base leading-relaxed max-w-lg mb-8">
+                {description}
+              </p>
+
+              <div className="flex flex-wrap gap-4">
+                <Link
+                  href={ctaLink}
+                  className="bg-white text-black font-bold px-8 py-3.5 rounded-full text-sm sm:text-base shadow-lg hover:scale-[1.03] active:scale-[0.97] transition-transform duration-200 inline-flex items-center justify-center gap-2"
+                >
+                  {ctaText} <ArrowRight className="w-4 h-4" />
+                </Link>
+                {secondaryButtonText && (
+                  <Link
+                    href={secondaryButtonLink || "#"}
+                    className={`px-8 py-3.5 rounded-full text-sm sm:text-base border border-gray-500 text-white hover:bg-white/10 transition-all duration-200 flex items-center justify-center gap-2 inline-flex ${secondaryButtonLink ? "" : "pointer-events-none opacity-50"}`}
+                    onClick={(e) => {
+                      if (!secondaryButtonLink) {
+                        const el = document.getElementById("features");
+                        if (el) {
+                          el.scrollIntoView({ behavior: "smooth" });
+                        } else {
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }
+                        e.preventDefault();
+                      }
+                    }}
+                  >
+                    {secondaryButtonText} <span className="-mt-0.5">↓</span>
+                  </Link>
+                )}
+              </div>
+
+              {/* Feature highlights */}
+              <div className="mt-12 border-t border-white/10 pt-10">
+                <div className="flex gap-4 sm:gap-6 md:gap-10">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-[#D8B477]/20 text-[#D8B477] flex items-center justify-center shrink-0">
+                      <Sparkles className="w-5 h-5" />
+                    </div>
+                    <span className="text-[#D8B477]/90 text-xs sm:text-sm font-semibold leading-tight">
+                      {feature1}
+                    </span>
+                  </div>
+                  <div className="w-[1px] h-5 bg-white/20 hidden sm:block" />
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-[#D8B477]/20 text-[#D8B477] flex items-center justify-center shrink-0">
+                      <Sparkles className="w-5 h-5" />
+                    </div>
+                    <span className="text-[#D8B477]/90 text-xs sm:text-sm font-semibold leading-tight">
+                      {feature2}
+                    </span>
+                  </div>
+                  <div className="w-[1px] h-5 bg-white/20 hidden sm:block" />
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-[#D8B477]/20 text-[#D8B477] flex items-center justify-center shrink-0">
+                      <Sparkles className="w-5 h-5" />
+                    </div>
+                    <span className="text-[#D8B477]/90 text-xs sm:text-sm font-semibold leading-tight">
+                      {feature3}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-          <div className="relative flex justify-center items-center min-h-[520px] lg:min-h-[720px]">
-            <div className="relative w-full max-w-[520px]">
-              <div className="absolute bottom-[-6%] left-1/2 -translate-x-1/2 w-[92%] max-w-[500px] h-[100px] bg-black/50 blur-[70px] rounded-full pointer-events-none" />
-              {productImage ? (
-                <Image src={productImage} alt={slide?.heading || "Adjustable Mobile Phone Stand"} width={700} height={700} className="relative z-10 w-full max-w-[520px] h-auto drop-shadow-[0_35px_70px_rgba(0,0,0,0.6)] transition-all duration-1000 ease-out opacity-100 translate-y-0" priority={currentSlide === 0} sizes="(max-width: 768px) 100vw, 520px" />
-              ) : (
-                <div className="relative z-10 w-full max-w-[520px] flex items-center justify-center h-full"><p className="text-gray-400 text-sm">No product image configured</p></div>
-              )}
-            </div>
-          </div>
         </div>
       </div>
+
+      {/* Navigation Arrows */}
       {slides.length > 1 && (
         <>
-          <button onClick={prevSlide} className="absolute left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#080808] text-[#D8B477] backdrop-blur-sm flex items-center justify-center transition-all duration-300 opacity-0 group-hover:opacity-100 shadow-xl shadow-black/40 cursor-pointer" aria-label="Previous Slide"><ChevronLeft className="h-6 w-6" /></button>
-          <button onClick={nextSlide} className="absolute right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#080808] text-[#D8B477] backdrop-blur-sm flex items-center justify-center transition-all duration-300 opacity-0 group-hover:opacity-100 shadow-xl shadow-black/40 cursor-pointer" aria-label="Next Slide"><ChevronRight className="h-6 w-6" /></button>
+          <button
+            onClick={prevSlide}
+            className="absolute left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#080808] text-[#D8B477] backdrop-blur-sm flex items-center justify-center transition-all duration-300 opacity-0 group-hover:opacity-100 shadow-xl shadow-black/40 cursor-pointer"
+            aria-label="Previous Slide"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+          <button
+            onClick={nextSlide}
+            className="absolute right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#080808] text-[#D8B477] backdrop-blur-sm flex items-center justify-center transition-all duration-300 opacity-0 group-hover:opacity-100 shadow-xl shadow-black/40 cursor-pointer"
+            aria-label="Next Slide"
+          >
+            <ChevronRight className="h-6 w-6" />
+          </button>
         </>
       )}
+
+      {/* Dot Indicators */}
       {slides.length > 1 && (
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3">
           {slides.map((_, index) => (
-            <button key={index} onClick={() => setCurrentSlide(index)} className={`w-3 h-3 rounded-full transition-all duration-300 cursor-pointer ${index === currentSlide ? "bg-[#D8B477] w-8" : "bg-[#111111]/50 border border-[#D8B477]/40 hover:bg-[#D8B477]/40"}`} aria-label={`Go to slide ${index + 1}`} />
+            <button
+              key={index}
+              onClick={() => setCurrentSlide(index)}
+              className={`w-3 h-3 rounded-full transition-all duration-300 cursor-pointer ${index === currentSlide ? "bg-[#D8B477] w-8" : "bg-[#111111]/50 border border-[#D8B477]/40 hover:bg-[#D8B477]/40"}`}
+              aria-label={`Go to slide ${index + 1}`}
+            />
           ))}
         </div>
       )}

@@ -2,6 +2,7 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
+import { SelectedProductProvider } from "@/contexts/SelectedProductContext";
 import { HeroSlider } from "@/components/main/home/HeroSlider";
 import { CheckoutSection } from "@/components/main/home/CheckoutSection";
 import { ProductCardSection } from "@/components/main/home/ProductCardSection";
@@ -46,30 +47,32 @@ export function DefaultHomepage({
 
   // Fixed homepage order: Checkout always renders directly after Customer Reviews
   return (
-    <>
-      {/* Hero Slider */}
-      {section("hero_slider") && (
-        <HeroSlider initialSlides={initialSlides} />
-      )}
+    <SelectedProductProvider>
+      <>
+        {/* Hero Slider */}
+        {section("hero_slider") && (
+          <HeroSlider initialSlides={initialSlides} />
+        )}
 
-      {/* Featured Products */}
-      {section("featured_products") && <FeaturedProducts />}
+        {/* Featured Products */}
+        {section("featured_products") && <FeaturedProducts />}
 
-      {/* Product Showcase */}
-      {section("product_showcase") && (
-        <ProductCardSection section={section("product_showcase")} />
-      )}
+        {/* Product Showcase */}
+        {section("product_showcase") && (
+          <ProductCardSection section={section("product_showcase")} />
+        )}
 
-      {/* Customer Testimonials */}
-      {section("customer_testimonials") && (
-        <CustomerReviewsSection section={section("customer_testimonials")} />
-      )}
+        {/* Customer Testimonials */}
+        {section("customer_testimonials") && (
+          <CustomerReviewsSection section={section("customer_testimonials")} />
+        )}
 
-      {/* Customer Reviews */}
-      {section("customer_reviews") && <CustomerReviews />}
+        {/* Customer Reviews */}
+        {section("customer_reviews") && <CustomerReviews />}
 
-      {/* Checkout Section — always renders directly after Customer Reviews */}
-      <CheckoutSection />
-    </>
+        {/* Checkout Section — always renders directly after Customer Reviews */}
+        <CheckoutSection />
+      </>
+    </SelectedProductProvider>
   );
 }

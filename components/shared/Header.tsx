@@ -42,16 +42,17 @@ export function Header() {
             <div className="flex items-center shrink-0">
               <Link href="/" className="flex items-center group">
                 {isSettingsLoading ? (
-                  <div className="w-32 h-10 sm:h-12 bg-gray-200 animate-pulse rounded-xl" />
+                  <div className="w-[135px] sm:w-[160px] lg:w-[185px] h-[55px] sm:h-[70px] lg:h-[85px] bg-gray-200 animate-pulse rounded-xl" />
                 ) : storeLogo ? (
-                  <Image
-                    src={storeLogo}
-                    alt={storeName}
-                    height={56}
-                    width={200}
-                    style={{ width: "auto" }}
-                    className="h-10 sm:h-12 w-auto object-contain rounded-md"
-                  />
+                  <div className="relative shrink-0 w-[135px] sm:w-[160px] lg:w-[185px] h-[55px] sm:h-[70px] lg:h-[85px]">
+                    <Image
+                      src={storeLogo}
+                      alt={storeName}
+                      fill
+                      sizes="(max-width: 640px) 135px, (max-width: 1024px) 160px, 185px"
+                      className="w-full h-full object-contain object-center rounded-md"
+                    />
+                  </div>
                 ) : (
                   <span className="text-lg sm:text-xl font-black tracking-tight text-[#111111]">
                     {storeName}

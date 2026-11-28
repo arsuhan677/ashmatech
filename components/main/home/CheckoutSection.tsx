@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useSelectedProduct } from "@/contexts/SelectedProductContext";
 
 interface CheckoutSectionProps {
   section?: {
@@ -33,8 +34,9 @@ export function CheckoutSection({ section }: CheckoutSectionProps = {}) {
   const createOrder = useCreateOrder();
   const { data: shippingMethods = [], isLoading: isLoadingMethods } = useShippingMethods(true);
   const { data: products = [], isLoading: isLoadingProduct } = useFeaturedProducts();
+  const { selectedProduct, setSelectedProduct } = useSelectedProduct();
 
-  const product = products?.[0];
+  const product = selectedProduct ?? products?.[0];
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -118,6 +120,7 @@ export function CheckoutSection({ section }: CheckoutSectionProps = {}) {
       setFormData({ fullName: "", phone: "", address: "", notes: "" });
       setQuantity(1);
       setUserSelectedShippingId(null);
+      setSelectedProduct(null);
       setIsSubmitting(false);
 
       toast.success("Order placed successfully!");
@@ -161,7 +164,7 @@ export function CheckoutSection({ section }: CheckoutSectionProps = {}) {
   }
 
   return (
-    <section className="py-12 sm:py-16 px-4 bg-white">
+    <section id="checkout-section" className="py-12 sm:py-16 px-4 bg-white">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-12">
           <div>
@@ -370,11 +373,11 @@ export function CheckoutSection({ section }: CheckoutSectionProps = {}) {
 
               {/* Price Breakdown */}
               <div className="space-y-3 mb-8 border-t border-[#111111]/30 pt-6">
-                <div className="flex justify-between text-[#111111]/60 text-sm font-medium">
+                <div className="flex justify-between text-white text-sm font-medium">
                   <span>Subtotal</span>
                   <span className="text-white font-bold">{formatCurrency(subtotal)}</span>
                 </div>
-                <div className="flex justify-between text-[#111111]/60 text-sm font-medium">
+                <div className="flex justify-between text-white text-sm font-medium">
                   <span>Delivery Charge</span>
                   <span className="text-white font-bold">{formatCurrency(shippingCost)}</span>
                 </div>
@@ -386,7 +389,7 @@ export function CheckoutSection({ section }: CheckoutSectionProps = {}) {
 
               {/* Delivery Method */}
               <div className="space-y-3 mb-8 border-t border-[#111111]/30 pt-6">
-                <p className="text-[#111111]/60 text-xs font-bold uppercase tracking-wider mb-3">
+                <p className="text-white text-xs font-bold uppercase tracking-wider mb-3">
                   Delivery Location
                 </p>
                 {shippingMethods.map((method) => {
@@ -395,11 +398,10 @@ export function CheckoutSection({ section }: CheckoutSectionProps = {}) {
                     <button
                       key={method.id}
                       onClick={() => setUserSelectedShippingId(method.id)}
-                      className={`w-full flex items-center justify-between p-3 rounded-[10px] border cursor-pointer transition-all ${
-                        isSelected
-                          ? "bg-[#111111] border-[#D8B477] text-white"
-                          : "bg-[#111111]/5 border-[#111111]/30 text-[#111111]/60 hover:border-[#111111]/50 hover:text-[#D8B477]"
-                      }`}
+                      className={`w-full flex items-center justify-between p-3 rounded-[10px] border cursor-pointer transition-all ${isSelected
+                        ? "bg-[#111111] border-[#D8B477] text-white"
+                        : "bg-[#111111]/5 border-[#111111]/30 text-[#111111]/60 hover:border-[#111111]/50 hover:text-[#D8B477]"
+                        }`}
                     >
                       <span className="font-medium text-sm">
                         {method.name}

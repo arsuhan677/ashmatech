@@ -2,11 +2,11 @@
 import React, { useState, useEffect } from "react";
 import { useCart } from "@/contexts/CartContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
+import { useSelectedProduct } from "@/contexts/SelectedProductContext";
 import { Category, Product } from "@/hooks/useShopData";
 import { Plus, ShoppingCart, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useProductRatingStats, useHideStockMap } from "@/hooks/useProductReviews";
 import { WishlistButton } from "./WishlistButton";
@@ -18,7 +18,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const { t, formatCurrency } = useSiteSettings();
   const { addItem } = useCart();
-  const router = useRouter();
+  const { setSelectedProduct } = useSelectedProduct();
   const { getProductRating } = useProductRatingStats();
   const { data: hideStockMap = {} } = useHideStockMap();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -77,7 +77,8 @@ export function ProductCard({ product }: ProductCardProps) {
       stock: product.stock || 10,
     });
 
-    router.push("/checkout");
+    setSelectedProduct(product);
+    document.getElementById("checkout-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const handleAddToCartClick = (e: React.MouseEvent) => {

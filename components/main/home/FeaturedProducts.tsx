@@ -188,13 +188,12 @@ export function FeaturedProducts() {
                     </div>
 
                     {/* Add to Cart */}
-                    <button
-                      onClick={handleAddToCart}
+                    <Link href={'chackout'}
                       className="w-full bg-[#080808] border border-[#D8B477]/50 text-[#D8B477] font-bold text-xs tracking-wide py-3 rounded-[12px] flex items-center justify-center gap-2 hover:bg-[#D8B477] hover:text-[#080808] hover:shadow-lg hover:shadow-[#D8B477]/30 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <ShoppingCartIcon className="h-3.5 w-3.5" />
                       <span>Order Now</span>
-                    </button>
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -202,7 +201,7 @@ export function FeaturedProducts() {
           })}
         </div>
       </div>
-    </section>
+    </section >
   );
 }
 
