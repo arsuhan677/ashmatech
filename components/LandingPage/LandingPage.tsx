@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { useAuth } from "@/hooks/useAuth";
-import { useLandingPage } from "@/hooks/useLandingPages";
+import { type LandingPage, useLandingPage } from "@/hooks/useLandingPages";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { usePaymentMethods } from "@/hooks/usePaymentMethods";
 import { useShippingMethods } from "@/hooks/useShippingMethods";
@@ -125,6 +125,7 @@ const useLandingProducts = (ids: string[]) => {
 export default function LandingPageView({ slug }: { slug?: string }) {
   const router = useRouter();
   const { data: page, isLoading } = useLandingPage(slug || "");
+  const safePage = page ?? ({} as LandingPage);
   const { formatCurrency, settings } = useSiteSettings();
   const { data: storeSettings } = useStoreSettings();
   const { user } = useAuth();
@@ -134,11 +135,37 @@ export default function LandingPageView({ slug }: { slug?: string }) {
   const { data: reviews = [] } = useReviews(true);
   const { data: products = [] } = useLandingProducts(page?.product_ids || []);
 
+  // Fallback to a real product when no landing page record exists for the slug
+  const { data: fallbackProducts = [] } = useQuery({
+    queryKey: ["fallback_product"],
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("products")
+        .select("*, category:categories(*)")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      if (error) throw error;
+      return (data || []) as Product[];
+    },
+    enabled: !page,
+  });
+
+  const displayProducts = page ? products : fallbackProducts;
+
   // Primary featured product for the landing page
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
+
+  // Hero image reveal animation
+  const [imageVisible, setImageVisible] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setImageVisible(true), 120);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Countdown timer for urgency
   const [timeLeft, setTimeLeft] = useState({ hours: 4, minutes: 28, seconds: 45 });
@@ -188,10 +215,10 @@ export default function LandingPageView({ slug }: { slug?: string }) {
 
   // Auto-select first product
   useEffect(() => {
-    if (products.length > 0 && !selectedProduct) {
-      setSelectedProduct(products[0]);
+    if (displayProducts.length > 0 && !selectedProduct) {
+      setSelectedProduct(displayProducts[0]);
     }
-  }, [products, selectedProduct]);
+  }, [displayProducts, selectedProduct]);
 
   // Reset variant and active image when product changes
   useEffect(() => {
@@ -391,30 +418,11 @@ export default function LandingPageView({ slug }: { slug?: string }) {
     );
   }
 
-  if (!page) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <div className="text-center max-w-md bg-card border border-border rounded-2xl p-8 shadow-sm">
-          <div className="w-16 h-16 rounded-full bg-destructive/10 text-destructive flex items-center justify-center mx-auto mb-4">
-            <HelpCircle className="w-8 h-8" />
-          </div>
-          <h1 className="text-2xl font-bold mb-2">পেজটি পাওয়া যায়নি</h1>
-          <p className="text-muted-foreground text-sm mb-6">
-            দুঃখিত, আপনি যে ল্যান্ডিং পেজটি খুঁজছেন তা মুছে ফেলা হয়েছে অথবা লিংকটি ভুল।
-          </p>
-          <Button onClick={() => router.push("/")} className="btn-accent w-full">
-            হোম পেজে যান
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   // Active product images (gallery)
   const productImages = selectedProduct?.images?.length
     ? selectedProduct.images
-    : page.hero_image
-    ? [page.hero_image]
+    : safePage.hero_image
+    ? [safePage.hero_image]
     : ["/placeholder.svg"];
   const currentImage = productImages[activeImageIndex] || productImages[0];
 
@@ -501,254 +509,103 @@ export default function LandingPageView({ slug }: { slug?: string }) {
         </div>
       </header>
 
-      {/* 3. Product-Centric Hero Section (Single Product Sales Funnel) */}
-      <section className="relative overflow-hidden pt-6 pb-12 sm:pt-10 sm:pb-16 bg-gradient-to-b from-secondary/30 via-background to-background">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-96 bg-accent/10 blur-3xl pointer-events-none rounded-full" />
+      {/* 3. Premium Dark Hero Section */}
+      <section
+        className="relative min-h-[640px] sm:min-h-[720px] lg:min-h-[900px] bg-[#111315] text-white overflow-hidden"
+      >
+        {/* Background composition */}
+        <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 bg-gradient-to-r from-[#111315] via-black to-transparent" />
+          <div
+            className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[640px] h-[640px] bg-[#D8B477]/10 blur-[140px] rounded-full pointer-events-none"
+          />
+          <div
+            className="absolute top-1/2 right-1/3 -translate-y-1/2 w-[420px] h-[420px] bg-white/5 blur-[90px] rounded-full pointer-events-none"
+          />
+          <div className="absolute top-0 left-0 w-full h-[1px] bg-white/10" />
+        </div>
 
-        <div className="max-w-6xl mx-auto px-4 relative z-10">
-          {/* Top Banner Tag */}
-          <div className="text-center mb-6">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/30 text-accent font-bold text-xs sm:text-sm mb-3 shadow-xs">
-              <Sparkles className="w-4 h-4 fill-accent" />
-              <span>{page.hero_title || "প্রিমিয়াম স্পেশাল কালেকশন • ১০০% অরিজিনাল"}</span>
-            </div>
-            {page.hero_subtitle && (
-              <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto font-medium">
-                {page.hero_subtitle}
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div
+            className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center min-h-[640px] sm:min-h-[720px] lg:min-h-[840px]"
+          >
+            {/* LEFT: Content */}
+            <div className="flex flex-col justify-center lg:pr-10">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#D8B477]/40 bg-[#D8B477]/10 text-[#D8B477] text-[10px] sm:text-xs font-bold tracking-wider uppercase mb-6">
+                SMARTER EVERYDAY ACCESSORIES
+              </span>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.02] tracking-tight mb-6">
+                Your Phone <br />
+                Deserves a <br />
+                <span className="text-[#D8B477]">Better View.</span>
+              </h1>
+
+              <p className="text-gray-400 text-sm sm:text-base leading-relaxed max-w-lg mb-8">
+                Enjoy a more comfortable viewing experience with a sleek, adjustable mobile phone stand designed for your everyday needs.
               </p>
-            )}
-          </div>
 
-          {/* 2-Column Product Spotlight */}
-          {selectedProduct ? (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start bg-card/70 backdrop-blur-xs border-2 border-border/80 rounded-3xl p-5 sm:p-8 md:p-10 shadow-xl">
-              {/* Left Column: Interactive Product Gallery */}
-              <div className="lg:col-span-6 space-y-4">
-                {/* Main Image Frame */}
-                <div className="relative aspect-square rounded-2xl overflow-hidden bg-secondary/40 border border-border shadow-inner group">
-                  <SafeImage
-                    src={currentImage}
-                    alt={selectedProduct.name}
-                    fill
-                    priority
-                    className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
+              <div className="flex flex-wrap gap-4">
+                <Button
+                  onClick={scrollToCheckout}
+                  className="bg-white text-black font-bold px-8 py-3.5 rounded-full text-sm sm:text-base shadow-lg hover:scale-[1.03] active:scale-[0.97] transition-transform duration-200"
+                >
+                  BUY NOW <ArrowRight className="w-4 h-4 ml-1.5" />
+                </Button>
+                <button
+                  onClick={() =>
+                    document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })
+                  }
+                  className="px-8 py-3.5 rounded-full text-sm sm:text-base border border-gray-500 text-white hover:bg-white/10 transition-all duration-200 flex items-center gap-2"
+                >
+                  EXPLORE FEATURES <span className="-mt-0.5">↓</span>
+                </button>
+              </div>
+
+              {/* Feature highlights */}
+              <div className="mt-12 border-t border-white/10 pt-10">
+                <div className="flex gap-10 md:gap-16">
+                  <FeatureHighlight
+                    icon={<Sparkles className="w-5 h-5" />}
+                    title="Adjustable Viewing Angle"
                   />
-
-                  {/* Discount Pill Badge */}
-                  {hasDiscount && (
-                    <div className="absolute top-3 left-3 z-10">
-                      <span className="bg-red-600 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-1">
-                        <BadgePercent className="w-4 h-4" /> -{discountPercent}% স্পেশাল ছাড়
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Authenticity Pill Badge */}
-                  <div className="absolute bottom-3 right-3 z-10">
-                    <span className="bg-black/60 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-lg border border-white/20 flex items-center gap-1 shadow-sm">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> ১০০% আসল পণ্য
-                    </span>
-                  </div>
-                </div>
-
-                {/* Thumbnail Strip */}
-                {productImages.length > 1 && (
-                  <div className="flex items-center gap-3 overflow-x-auto pb-1">
-                    {productImages.map((img, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setActiveImageIndex(idx)}
-                        className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border-2 transition-all ${
-                          activeImageIndex === idx
-                            ? "border-accent ring-2 ring-accent/30 shadow-md scale-102"
-                            : "border-border opacity-70 hover:opacity-100"
-                        }`}
-                      >
-                        <SafeImage
-                          src={img}
-                          alt={`Thumbnail ${idx + 1}`}
-                          fill
-                          className="object-cover"
-                        />
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {/* Multiple Products Selector (If Admin Added Multiple Related Styles/Colors) */}
-                {products.length > 1 && (
-                  <div className="pt-2">
-                    <p className="text-xs font-bold text-foreground mb-2 flex items-center gap-1.5">
-                      <Package className="w-3.5 h-3.5 text-accent" /> অন্যান্য ভ্যারিয়েন্ট / কালার পছন্দ করুন:
-                    </p>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {products.map((p) => {
-                        const isPicked = selectedProduct.id === p.id;
-                        return (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => {
-                              setSelectedProduct(p);
-                              setQuantity(1);
-                            }}
-                            className={`flex items-center gap-2 p-2 rounded-xl border text-left transition-all ${
-                              isPicked
-                                ? "border-accent bg-accent/10 shadow-xs ring-1 ring-accent"
-                                : "border-border bg-card/50 hover:bg-secondary/60"
-                            }`}
-                          >
-                            <div className="w-8 h-8 rounded-lg overflow-hidden bg-secondary shrink-0 relative">
-                              <SafeImage
-                                src={p.images?.[0]}
-                                alt={p.name}
-                                fill
-                                className="object-cover"
-                              />
-                            </div>
-                            <span className="text-xs font-semibold truncate text-foreground flex-1">
-                              {p.name}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Right Column: Product Value Props & Direct Action */}
-              <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
-                <div>
-                  {/* Rating Stars & Stock */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-1.5 text-amber-500">
-                      <div className="flex gap-0.5">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star key={i} className="w-4 h-4 fill-amber-500" />
-                        ))}
-                      </div>
-                      <span className="text-xs font-bold text-foreground">
-                        ৫.০ (১২০০+ রিভিউ)
-                      </span>
-                    </div>
-
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                      স্টকে সীমিত সংখ্যক আছে
-                    </span>
-                  </div>
-
-                  {/* Product Title */}
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-foreground tracking-tight leading-snug mb-3">
-                    {selectedProduct.name}
-                  </h2>
-
-                  {/* Short Description */}
-                  {selectedProduct.short_description && (
-                    <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-4">
-                      {selectedProduct.short_description}
-                    </p>
-                  )}
-
-                  {/* Big Pricing Display */}
-                  <div className="p-4 rounded-2xl bg-secondary/50 border border-border/80 mb-5">
-                    <div className="flex items-baseline gap-3">
-                      <span className="text-3xl sm:text-4xl font-black text-accent">
-                        {formatCurrency(effectivePrice)}
-                      </span>
-                      {selectedProduct.sale_price && (
-                        <span className="text-lg text-muted-foreground line-through font-semibold">
-                          {formatCurrency(originalPrice)}
-                        </span>
-                      )}
-                    </div>
-                    {hasDiscount && (
-                      <p className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1">
-                        <Check className="w-4 h-4 stroke-[3]" />
-                        আপনি পাচ্ছেন {formatCurrency(savingsPerItem)} টাকার আকর্ষণীয় ডিসকাউন্ট!
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Key Product Bullet Points */}
-                  <div className="space-y-2.5 mb-6 text-xs sm:text-sm">
-                    <div className="flex items-start gap-2.5">
-                      <div className="w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                        <Check className="w-3.5 h-3.5 stroke-[3]" />
-                      </div>
-                      <span className="font-medium text-foreground">
-                        <strong>ক্যাশ অন ডেলিভারি:</strong> অগ্রিম কোনো টাকা ছাড়া পণ্য হাতে পেয়ে চেক করে টাকা দিন।
-                      </span>
-                    </div>
-
-                    <div className="flex items-start gap-2.5">
-                      <div className="w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                        <Check className="w-3.5 h-3.5 stroke-[3]" />
-                      </div>
-                      <span className="font-medium text-foreground">
-                        <strong>সারা দেশে দ্রুত ডেলিভারি:</strong> ঢাকা সহ যেকোনো জেলায় ২৪-৭২ ঘণ্টায় হোম ডেলিভারি।
-                      </span>
-                    </div>
-
-                    <div className="flex items-start gap-2.5">
-                      <div className="w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                        <Check className="w-3.5 h-3.5 stroke-[3]" />
-                      </div>
-                      <span className="font-medium text-foreground">
-                        <strong>৭ দিনের রিপ্লেসমেন্ট:</strong> কোনো ত্রুটি থাকলে সহজে পরিবর্তনের শতভাগ গ্যারান্টি।
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Primary CTA Buttons */}
-                <div className="space-y-3 pt-2">
-                  <Button
-                    size="lg"
-                    onClick={scrollToCheckout}
-                    className="btn-accent w-full text-base sm:text-lg py-7 rounded-2xl shadow-xl shadow-accent/25 hover:shadow-accent/40 font-black tracking-wide transition-all transform hover:-translate-y-0.5"
-                  >
-                    <ShoppingBag className="w-5 h-5 mr-2" />
-                    {page.hero_cta_text || "অর্ডার করতে চাই"} ➔
-                  </Button>
-
-                  <div className="flex flex-col sm:flex-row items-center gap-2">
-                    {cleanPhone && (
-                      <a
-                        href={`tel:${cleanPhone}`}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-border bg-card hover:bg-secondary/70 text-foreground font-bold text-xs sm:text-sm transition-colors shadow-xs"
-                      >
-                        <PhoneCall className="w-4 h-4 text-accent" />
-                        কল করে অর্ডার করুন: {storePhone}
-                      </a>
-                    )}
-                    {cleanWhatsApp && (
-                      <a
-                        href={`https://wa.me/${cleanWhatsApp}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 font-bold text-xs sm:text-sm transition-colors shadow-xs"
-                      >
-                        <MessageCircle className="w-4 h-4 fill-emerald-500 text-emerald-500" />
-                        হোয়াটসঅ্যাপে অর্ডার
-                      </a>
-                    )}
-                  </div>
+                  <div className="w-[1px] h-5 bg-white/20 hidden md:block" />
+                  <FeatureHighlight
+                    icon={<PackageCheck className="w-5 h-5" />}
+                    title="Stable Phone Support"
+                  />
+                  <div className="w-[1px] h-5 bg-white/20 hidden md:block" />
+                  <FeatureHighlight
+                    icon={<ShieldCheck className="w-5 h-5" />}
+                    title="Compact & Stylish Design"
+                  />
                 </div>
               </div>
             </div>
-          ) : (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground">প্রোডাক্ট লোড হচ্ছে...</p>
+
+            {/* RIGHT: Main Product Showcase */}
+            <div className="relative flex justify-center items-center min-h-[520px] lg:min-h-[720px]">
+              <div className="relative w-full max-w-[520px]">
+                <div className="absolute bottom-[-6%] left-1/2 -translate-x-1/2 w-[92%] max-w-[500px] h-[100px] bg-black/50 blur-[70px] rounded-full pointer-events-none" />
+                <SafeImage
+                  src={currentImage}
+                  alt={selectedProduct?.name || "Adjustable Mobile Phone Stand"}
+                  width={700}
+                  height={700}
+                  className={`relative z-10 w-full max-w-[520px] h-auto drop-shadow-[0_35px_70px_rgba(0,0,0,0.6)] transition-all duration-1000 ease-out will-change-[opacity,transform] ${
+                    imageVisible
+                      ? "opacity-100 translate-y-0"
+                      : "opacity-0 translate-y-12"
+                  }`}
+                />
+              </div>
             </div>
-          )}
+          </div>
         </div>
       </section>
 
       {/* 4. Why Choose This Product (পণ্যটির বিশেষত্ব / কেন এটি সেরা?) */}
-      <section className="py-12 sm:py-16 px-4 border-y border-border/80 bg-card/40">
+      <section id="features" className="py-12 sm:py-16 px-4 border-y border-border/80 bg-card/40">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10">
             <Badge variant="outline" className="mb-2 text-xs font-bold uppercase tracking-wider text-accent border-accent/30">
@@ -824,7 +681,7 @@ export default function LandingPageView({ slug }: { slug?: string }) {
       )}
 
       {/* 6. How To Use / Features Cards (If Configured) */}
-      {page.how_to_use_cards && page.how_to_use_cards.length > 0 && (
+      {safePage.how_to_use_cards && safePage.how_to_use_cards.length > 0 && (
         <section className="py-12 sm:py-16 px-4 bg-secondary/30 border-y border-border/80">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-10">
@@ -840,7 +697,7 @@ export default function LandingPageView({ slug }: { slug?: string }) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {page.how_to_use_cards.map((card, i) => (
+              {safePage.how_to_use_cards.map((card, i) => (
                 <div
                   key={i}
                   className="bg-card border border-border/80 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all hover:border-accent/40"
@@ -879,7 +736,7 @@ export default function LandingPageView({ slug }: { slug?: string }) {
                 className="btn-accent px-8 font-bold shadow-lg shadow-accent/20"
                 onClick={scrollToCheckout}
               >
-                {page.hero_cta_text || "অর্ডার করতে চাই"} ➔
+                {safePage.hero_cta_text || "অর্ডার করতে চাই"} ➔
               </Button>
             </div>
           </div>
@@ -887,7 +744,7 @@ export default function LandingPageView({ slug }: { slug?: string }) {
       )}
 
       {/* 7. Customer Reviews & Social Proof */}
-      {page.show_reviews && reviews.length > 0 && (
+      {safePage.show_reviews && reviews.length > 0 && (
         <section className="py-12 sm:py-16 px-4">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-10">
@@ -1486,6 +1343,25 @@ export default function LandingPageView({ slug }: { slug?: string }) {
           © {new Date().getFullYear()} {storeName}. All rights reserved.
         </p>
       </footer>
+    </div>
+  );
+}
+
+function FeatureHighlight({
+  icon,
+  title,
+}: {
+  icon: React.ReactNode;
+  title: string;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="w-8 h-8 rounded-full bg-[#D8B477]/20 text-[#D8B477] flex items-center justify-center shrink-0">
+        {icon}
+      </div>
+      <span className="text-[#D8B477]/90 text-xs sm:text-sm font-semibold leading-tight">
+        {title}
+      </span>
     </div>
   );
 }

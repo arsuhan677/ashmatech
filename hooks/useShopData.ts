@@ -49,6 +49,13 @@ export interface SliderSlide {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  eyebrow_text?: string;
+  highlight_text?: string;
+  secondary_button_text?: string;
+  secondary_button_link?: string;
+  feature_1?: string;
+  feature_2?: string;
+  feature_3?: string;
 }
 
 export interface Review {
@@ -485,7 +492,7 @@ export const useSliderSlides = (activeOnly = true, initialData?: SliderSlide[]) 
       return data as SliderSlide[];
     },
     initialData,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 30 * 1000,
     gcTime: 10 * 60 * 1000,
   });
 };
@@ -677,6 +684,7 @@ export const useCreateSlide = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["slider_slides"] });
+      queryClient.refetchQueries({ queryKey: ["slider_slides"] });
       toast.success("Slide created");
     },
     onError: (error) => {
@@ -705,6 +713,7 @@ export const useUpdateSlide = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["slider_slides"] });
+      queryClient.refetchQueries({ queryKey: ["slider_slides"] });
       toast.success("Slide updated");
     },
     onError: (error) => {
@@ -726,6 +735,7 @@ export const useDeleteSlide = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["slider_slides"] });
+      queryClient.refetchQueries({ queryKey: ["slider_slides"] });
       toast.success("Slide deleted");
     },
     onError: (error) => {

@@ -50,10 +50,17 @@ export default function AdminSlider() {
 
   const [formData, setFormData] = useState({
     image: "",
-    heading: "",
-    text: "",
-    cta_text: "",
+    eyebrow_text: "SMARTER EVERYDAY ACCESSORIES",
+    heading: "Your Phone Deserves a",
+    highlight_text: "Better View.",
+    text: "Enjoy a more comfortable viewing experience with a sleek, adjustable mobile phone stand designed for your everyday needs.",
+    cta_text: "BUY NOW",
     cta_link: "/shop",
+    secondary_button_text: "EXPLORE FEATURES",
+    secondary_button_link: "",
+    feature_1: "Adjustable Viewing Angle",
+    feature_2: "Stable Phone Support",
+    feature_3: "Compact & Stylish Design",
     sort_order: 0,
     is_active: true,
   });
@@ -62,10 +69,17 @@ export default function AdminSlider() {
     setEditingSlide(slide);
     setFormData({
       image: slide.image || "",
-      heading: slide.heading || "",
+      eyebrow_text: slide.eyebrow_text || "SMARTER EVERYDAY ACCESSORIES",
+      heading: slide.heading || "Your Phone Deserves a",
+      highlight_text: slide.highlight_text || "Better View.",
       text: slide.text || "",
-      cta_text: slide.cta_text || "",
+      cta_text: slide.cta_text || "BUY NOW",
       cta_link: slide.cta_link || "/shop",
+      secondary_button_text: slide.secondary_button_text || "EXPLORE FEATURES",
+      secondary_button_link: slide.secondary_button_link || "",
+      feature_1: slide.feature_1 || "Adjustable Viewing Angle",
+      feature_2: slide.feature_2 || "Stable Phone Support",
+      feature_3: slide.feature_3 || "Compact & Stylish Design",
       sort_order: slide.sort_order || 0,
       is_active: slide.is_active,
     });
@@ -110,10 +124,17 @@ export default function AdminSlider() {
   const resetForm = () => {
     setFormData({
       image: "",
-      heading: "",
-      text: "",
-      cta_text: "",
+      eyebrow_text: "SMARTER EVERYDAY ACCESSORIES",
+      heading: "Your Phone Deserves a",
+      highlight_text: "Better View.",
+      text: "Enjoy a more comfortable viewing experience with a sleek, adjustable mobile phone stand designed for your everyday needs.",
+      cta_text: "BUY NOW",
       cta_link: "/shop",
+      secondary_button_text: "EXPLORE FEATURES",
+      secondary_button_link: "",
+      feature_1: "Adjustable Viewing Angle",
+      feature_2: "Stable Phone Support",
+      feature_3: "Compact & Stylish Design",
       sort_order: slides.length,
       is_active: true,
     });
@@ -135,7 +156,7 @@ export default function AdminSlider() {
         <div>
           <h1 className="text-2xl md:text-3xl font-bold">Hero Slider</h1>
           <p className="text-muted-foreground mt-1">
-            Manage homepage hero slider images (heading and text are optional)
+            Manage homepage hero slider content from the dashboard
           </p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -151,13 +172,14 @@ export default function AdminSlider() {
               Add Slide
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-3xl max-h-[95vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>
                 {editingSlide ? "Edit Slide" : "Add New Slide"}
               </DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+              {/* Image */}
               <div>
                 <label className="block text-sm font-medium mb-2">
                   Slide Image <span className="text-destructive">*</span>
@@ -169,9 +191,26 @@ export default function AdminSlider() {
                 />
               </div>
 
+              {/* Eyebrow text */}
               <div>
                 <label className="block text-sm font-medium mb-2">
-                  Heading <span className="text-muted-foreground text-xs font-normal">(Optional)</span>
+                  Small Label (Eyebrow)
+                </label>
+                <input
+                  type="text"
+                  value={formData.eyebrow_text}
+                  onChange={(e) =>
+                    setFormData({ ...formData, eyebrow_text: e.target.value })
+                  }
+                  className="input-shop"
+                  placeholder="SMARTER EVERYDAY ACCESSORIES"
+                />
+              </div>
+
+              {/* Heading */}
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Main Heading
                 </label>
                 <input
                   type="text"
@@ -180,29 +219,47 @@ export default function AdminSlider() {
                     setFormData({ ...formData, heading: e.target.value })
                   }
                   className="input-shop"
-                  placeholder="e.g. Summer Collection (Leave blank for image only)"
+                  placeholder="Your Phone Deserves a"
                 />
               </div>
 
+              {/* Highlight text */}
               <div>
                 <label className="block text-sm font-medium mb-2">
-                  Text / Subtitle <span className="text-muted-foreground text-xs font-normal">(Optional)</span>
+                  Highlighted Text (Gold)
                 </label>
                 <input
                   type="text"
+                  value={formData.highlight_text}
+                  onChange={(e) =>
+                    setFormData({ ...formData, highlight_text: e.target.value })
+                  }
+                  className="input-shop"
+                  placeholder="Better View."
+                />
+              </div>
+
+              {/* Description */}
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Description
+                </label>
+                <textarea
                   value={formData.text}
                   onChange={(e) =>
                     setFormData({ ...formData, text: e.target.value })
                   }
                   className="input-shop"
-                  placeholder="e.g. Get up to 50% discount (Leave blank for image only)"
+                  rows={3}
+                  placeholder="Product description..."
                 />
               </div>
 
+              {/* CTA Button */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-2">
-                    CTA Button Text <span className="text-muted-foreground text-xs font-normal">(Optional)</span>
+                    Order Button Text
                   </label>
                   <input
                     type="text"
@@ -211,12 +268,12 @@ export default function AdminSlider() {
                       setFormData({ ...formData, cta_text: e.target.value })
                     }
                     className="input-shop"
-                    placeholder="e.g. Shop Now"
+                    placeholder="BUY NOW"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-2">
-                    CTA Link <span className="text-muted-foreground text-xs font-normal">(Optional)</span>
+                    Order Button Link
                   </label>
                   <input
                     type="text"
@@ -230,6 +287,91 @@ export default function AdminSlider() {
                 </div>
               </div>
 
+              {/* Secondary Button */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Secondary Button Text
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.secondary_button_text}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        secondary_button_text: e.target.value,
+                      })
+                    }
+                    className="input-shop"
+                    placeholder="EXPLORE FEATURES"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Secondary Button Link
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.secondary_button_link}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        secondary_button_link: e.target.value,
+                      })
+                    }
+                    className="input-shop"
+                    placeholder="Leave blank to scroll to features"
+                  />
+                </div>
+              </div>
+
+              {/* Feature highlights */}
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Feature 1
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.feature_1}
+                    onChange={(e) =>
+                      setFormData({ ...formData, feature_1: e.target.value })
+                    }
+                    className="input-shop"
+                    placeholder="Adjustable Viewing Angle"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Feature 2
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.feature_2}
+                    onChange={(e) =>
+                      setFormData({ ...formData, feature_2: e.target.value })
+                    }
+                    className="input-shop"
+                    placeholder="Stable Phone Support"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Feature 3
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.feature_3}
+                    onChange={(e) =>
+                      setFormData({ ...formData, feature_3: e.target.value })
+                    }
+                    className="input-shop"
+                    placeholder="Compact & Stylish Design"
+                  />
+                </div>
+              </div>
+
+              {/* Sort order & Active */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-2">
